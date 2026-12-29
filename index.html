@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Three groups of 50 joined on days 0, 10 and 20. Move the reporting date to see whose first 30 days are complete."
+    />
+    <title>Community retention calculator | Wirebrain</title>
+    <link rel="stylesheet" href="demo.css" />
+    <script src="model.js"></script>
+  </head>
+  <body class="retention">
+    <main>
+      <header>
+        <a class="brand" href="https://wirebrain.onchainbureau.com/">
+          <svg
+            aria-hidden="true"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 16 16"
+            width="32"
+            height="32"
+          >
+            <rect width="16" height="16" fill="#07090B" />
+            <path
+              fill="#F3F2ED"
+              d="M8,2L10.25,2C11.955,2 13,3.045 13,4.75L13,6.25L11.75,7.5L14,9L14,11.25C14,12.955 12.955,14 11.25,14L8,14ZM4.75,2L6,2L6,14L4.75,14C3.045,14 2,12.955 2,11.25L2,4.75C2,3.045 3.045,2 4.75,2Z"
+            />
+          </svg>
+          Wirebrain <span>by Onchain Bureau</span>
+        </a>
+        <span class="tag">Community analytics / Demo</span>
+      </header>
+      <h1>150 joined. <em>Who came back?</em></h1>
+      <p class="lead">
+        Three groups of 50 joined on days 0, 10 and 20. Move the reporting date to see whose first
+        30 days are complete.
+      </p>
+      <noscript>Turn on JavaScript to try the example.</noscript>
+      <div class="controls">
+        <label for="day">Reporting date</label>
+        <input type="range" min="20" max="60" value="50" id="day" /><output
+          id="date"
+          for="day"
+        ></output>
+        <div class="choice" role="group" aria-label="Reporting day presets">
+          <button>29</button><button>30</button><button>40</button><button>50</button>
+        </div>
+      </div>
+      <div class="grid">
+        <article>
+          <h2>30-day retention</h2>
+          <div class="number" id="rate"></div>
+          <p id="fraction"></p>
+          <p id="pending" class="math"></p>
+        </article>
+        <article id="funnel" aria-label="Completed follow-up windows"></article>
+      </div>
+      <p id="result" class="result" role="status"></p>
+      <p class="note">
+        A member activates on their first qualifying action, such as answering a support question.
+        To count as retained they must act again on a different day during days 24–30 after joining.
+        All events are fictional.
+      </p>
+    </main>
+    <footer>
+      <p>
+        Want the rest of the code?
+        <a href="mailto:info@onchainbureau.com?subject=GitHub%20%2F%20wirebrain-retention"
+          >Email Onchain Bureau</a
+        >
+        or ask about joining <a href="https://t.me/web3bdhub">Web3 BD Hub</a> by referral.
+      </p>
+      <a href="https://wirebrain.onchainbureau.com/results.html">See a campaign report ↗</a>
+    </footer>
+    <script>
+      const get = (id) => document.getElementById(id);
+      const events = sampleEvents();
+      const buttons = document.querySelectorAll("button");
+      function render() {
+        const day = Number(get("day").value);
+        get("date").value = "Day " + day;
+        for (const button of buttons) {
+          button.setAttribute("aria-pressed", Number(button.textContent) === day);
+        }
+        const { joins, mature, activated, retained, pending, rate } = cohort(events, day);
+        const percent = (n) => Math.round(n * 100) + "%";
+        get("rate").textContent = rate === null ? "—" : percent(rate);
+        get("fraction").textContent = mature
+          ? `${retained} of ${mature} members returned`
+          : "No complete follow-up windows yet";
+        get("pending").textContent = pending + " of " + joins + " still in follow-up";
+        get("funnel").replaceChildren();
+        for (const [label, count] of [
+          ["Completed 30 days", mature],
+          ["Activated", activated],
+          ["Returned on days 24–30", retained],
+        ]) {
+          const stage = document.createElement("div");
+          stage.className = "stage";
+          stage.innerHTML =
+            '<div class="row"><span></span><strong></strong></div><div class="bar"><b></b></div>';
+          stage.querySelector("span").textContent = label;
+          stage.querySelector("strong").textContent = count;
+          stage.querySelector("b").style.width = percent(count / joins);
+          get("funnel").append(stage);
+        }
+        get("result").textContent = !mature
+          ? "Nobody has had 30 days to return yet. Reporting zero retention would be misleading."
+          : pending
+            ? `Dividing by all ${joins} joins would show ${percent(retained / joins)}. Only ${mature} members have had the full 30 days.`
+            : `Of the ${activated} members who took a first action, ${retained} came back in the final week. That’s ${percent(rate)} of everyone who joined.`;
+      }
+
+      for (const button of buttons) {
+        button.onclick = () => {
+          get("day").value = button.textContent;
+          render();
+        };
+      }
+      get("day").oninput = render;
+      render();
+    </script>
+  </body>
+</html>
