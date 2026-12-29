@@ -1,4 +1,6 @@
-# Wirebrain community retention calculator
+# Wirebrain 30-day community retention calculator
+
+**[Try the live demo →](https://onchainalpha.github.io/wirebrain-retention/)** · [All demos](https://onchainalpha.github.io/onchain-bureau-demos/)
 
 150 people joined. **60 returned in their final week.** What could you have reported ten days earlier?
 
